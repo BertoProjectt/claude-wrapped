@@ -16,11 +16,26 @@ export const CATEGORIES = [
   ['Testing & review', /\b(test|tests|testing|review|audit|verify|check|qa|lint|coverage)\b/g],
 ];
 
+// The same genres in Spanish. \b only knows ASCII letters, so whole words are matched with \p{L}.
+const word = s => new RegExp(`(?<!\\p{L})(?:${s})(?!\\p{L})`, 'gu');
+const CATEGORIES_ES = {
+  'Building apps & sites': word('apps?|webs?|página|páginas|sitio|componente|interfaz|funcionalidad|implementa|implementar|panel|juego|prototipo|extensión|programa|crea una (?:app|web)'),
+  'Fixing bugs': word('fallo|fallos|falla|errores|arregla|arreglar|arréglalo|corrige|corregir|roto|rota|no funciona|no va|no carga|no sale|problema'),
+  'Automation & agents': word('automatiza|automatizar|automatización|flujo|agente|agentes|programado|integración|conector'),
+  'Writing & content': word('escribe|escribir|escríbeme|redacta|redactar|reescribe|guion|guión|correo|artículo|texto|título|descripción|propuesta|carta|resumen|redacción|publicación'),
+  'Data & analysis': word('datos|analiza|analizar|análisis|hoja de cálculo|gráfico|gráfica|tabla|informe|métricas|base de datos|números|estadísticas'),
+  'Research & learning': word('investiga|investigar|busca|buscar|explica|explícame|explicar|qué es|qué son|cómo funciona|cómo se|aprender|compara|comparar|resume|resumir|entender|por qué|enséñame'),
+  'Design & media': word('diseño|diseña|diseñar|miniatura|imagen|imágenes|vídeo|vídeos|animación|animaciones|anima|colores|fuente|tipografía|estilo|marca|edita|editar|foto|fotos|música'),
+  'DevOps & setup': word('desplegar|despliega|despliegue|instala|instalar|configura|configurar|configuración|servidor|dominio|repo|repositorio'),
+  'Refactoring & cleanup': word('refactoriza|refactorizar|limpia|limpiar|organiza|organizar|ordena|ordenar|renombra|renombrar|simplifica|simplificar|migrar|migra'),
+  'Testing & review': word('prueba|pruebas|probar|revisa|revisar|revisión|comprueba|comprobar|verifica|verificar|auditoría'),
+};
+
 export function categorize(text) {
   if (!text) return 'Everything else';
   const t = text.toLowerCase();
   let cat = null, best = 0;
-  for (const [name, re] of CATEGORIES) { const m = t.match(re); if (m && m.length > best) { best = m.length; cat = name; } }
+  for (const [name, re] of CATEGORIES) { const n = (t.match(re)?.length || 0) + (t.match(CATEGORIES_ES[name])?.length || 0); if (n > best) { best = n; cat = name; } }
   return cat || 'Everything else';
 }
 
@@ -56,27 +71,36 @@ export function newAgg() {
   };
 }
 
+// The receipts in Spanish.
+const ES = {
+  please: word('por favor|porfa|porfavor|porfi|plis'), thanks: word('gracias|te lo agradezco'), sorry: word('perdón|perdona|lo siento|disculpa|mi culpa'),
+  swears: word('joder|mierda|coño|hostia|ostia|cojones|gilipollas|puto|puta|carajo|chingad[oa]|no mames'),
+  pushback: word('eso está mal|está mal|sigue sin|sigue fallando|no es lo que|no funciona|te has equivocado|te equivocas|así no|lo has roto|inténtalo de nuevo|otra vez mal'),
+  wow: word('guau|increíble|perfecto|perfecta|genial|me encanta|brutal|impresionante|buenísimo|de locos|qué pasada'),
+};
+const has = (re, s) => s.search(re) !== -1;
+
 // Counts one human prompt into the aggregate: words, the receipts, questions, and ALL CAPS.
 // Returns the prompt's word count.
 export function scorePrompt(A, prompt) {
   const words = wordCount(prompt);
   A.promptWords += words;
   const low = prompt.toLowerCase();
-  if (/\b(please|pls|plz)\b/.test(low)) A.please++;
-  if (/\b(thank you|thanks|thx|ty|appreciate it)\b/.test(low)) A.thanks++;
-  if (/\b(sorry|my bad|apologies)\b/.test(low)) A.sorry++;
-  if (/\b(wtf|wth|ffs|fuck\w*|shit\w*|damn\w*|goddamn|ugh+|bruh)\b/.test(low)) A.swears++;
-  if (/\b(that'?s wrong|still (not|broken|doesn'?t|isn'?t)|not what i (asked|wanted)|doesn'?t work|try again|you broke|nope)\b/.test(low)) A.pushback++;
-  if (/\b(wow|amazing|incredible|perfect|beautiful|love it|nailed it|awesome|insane)\b/.test(low)) A.wow++;
+  if (/\b(please|pls|plz)\b/.test(low) || has(ES.please, low)) A.please++;
+  if (/\b(thank you|thanks|thx|ty|appreciate it)\b/.test(low) || has(ES.thanks, low)) A.thanks++;
+  if (/\b(sorry|my bad|apologies)\b/.test(low) || has(ES.sorry, low)) A.sorry++;
+  if (/\b(wtf|wth|ffs|fuck\w*|shit\w*|damn\w*|goddamn|ugh+|bruh)\b/.test(low) || has(ES.swears, low)) A.swears++;
+  if (/\b(that'?s wrong|still (not|broken|doesn'?t|isn'?t)|not what i (asked|wanted)|doesn'?t work|try again|you broke|nope)\b/.test(low) || has(ES.pushback, low)) A.pushback++;
+  if (/\b(wow|amazing|incredible|perfect|beautiful|love it|nailed it|awesome|insane)\b/.test(low) || has(ES.wow, low)) A.wow++;
   if (prompt.includes('?')) A.questions++;
-  const letters = prompt.replace(/[^A-Za-z]/g, '');
-  if (letters.length >= 12 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.75) A.allCaps++;
+  const letters = prompt.replace(/[^\p{L}]/gu, '');
+  if (letters.length >= 12 && letters.replace(/[^\p{Lu}]/gu, '').length / letters.length > 0.75) A.allCaps++;
   return words;
 }
 
 // Counts one Claude reply's text: words and the catchphrases.
 export function scoreReply(A, text) {
   A.claudeWords += wordCount(text);
-  if (/absolutely right/i.test(text)) A.absolutelyRight++;
-  if (/great question/i.test(text)) A.greatQuestion++;
+  if (/absolutely right|tienes (toda la|mucha) razón/i.test(text)) A.absolutelyRight++;
+  if (/great question|(buena|gran) pregunta/i.test(text)) A.greatQuestion++;
 }

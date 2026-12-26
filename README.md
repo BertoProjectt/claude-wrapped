@@ -1,98 +1,98 @@
-# Claude Wrapped
+# Claude Wrapped en español
 
-Your year with Claude, told like Spotify Wrapped. Type `/claude-wrapped` in Claude Code, and it turns the history already on your computer into a story: your hours, top model, most-played skills, your biggest day, the receipts, and your Claude personality, with its own music and a share card at the end.
+Tu año con Claude, contado como el Wrapped de Spotify. Escribes `/claude-wrapped` en Claude Code y convierte el historial que ya tienes en tu ordenador en una historia con música: tus horas, tu modelo favorito, tus skills más usadas, tu día más grande y tu personalidad de Claude, con una tarjeta final para compartir.
 
-Presented by AIS. An unofficial fan project, not affiliated with Anthropic or Spotify.
-
-![Claude Wrapped slides: cover, hours, top model, receipts, personality, and the share card](docs/hero.jpg)
-
-## What you'll get
-
-Up to 23 full-screen slides you tap through like a story, with a soundtrack that builds as the reveals get bigger. These screenshots use sample data from a made-up user, so yours will show your own numbers.
+Es la versión navideña de [Berto Project](https://bertoproject.com), la que sale en el día 5 del December Grind.
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/cover.jpg" width="180" alt="Cover slide"> | <img src="docs/first-prompt.jpg" width="180" alt="Your first prompt of the year"> | <img src="docs/days.jpg" width="180" alt="Days active as twelve calendars"> | <img src="docs/hours.jpg" width="180" alt="Hours with Claude"> |
-| Cover | First prompt | Days active | Hours (after a quiz) |
-| <img src="docs/top-model.jpg" width="180" alt="Top model reveal"> | <img src="docs/skills.jpg" width="180" alt="Most-played skills"> | <img src="docs/receipts.jpg" width="180" alt="The receipts"> | <img src="docs/personality.jpg" width="180" alt="Claude personality"> |
-| Top model | Top skills | The receipts | Your personality |
+| <img src="docs/portada.jpg" width="180" alt="Portada"> | <img src="docs/dias.jpg" width="180" alt="Días activos"> | <img src="docs/horas.jpg" width="180" alt="Horas con Claude"> | <img src="docs/modelo.jpg" width="180" alt="Modelo favorito"> |
+| <img src="docs/skills.jpg" width="180" alt="Skills más usadas"> | <img src="docs/reloj.jpg" width="180" alt="Reloj de Claude"> | <img src="docs/personalidad.jpg" width="180" alt="Personalidad de Claude"> | <img src="docs/tarjeta.jpg" width="180" alt="Tarjeta para compartir"> |
 
-Along the way it also covers your top projects, Claude's toolbox, your genres, languages, your Claude clock, your biggest day, what your year would have cost at API prices, and roughly where you rank.
+Las capturas usan datos inventados. En el tuyo saldrán tus números.
 
-At the end you get a 1080x1920 share card in four colors. It leaves out your prompts and project names, so it's safe to post.
+## Qué necesitas
 
-| | | | |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/card-1.jpg" width="180" alt="Share card, orange"> | <img src="docs/card-2.jpg" width="180" alt="Share card, purple"> | <img src="docs/card-3.jpg" width="180" alt="Share card, dark"> | <img src="docs/card-4.jpg" width="180" alt="Share card, pink"> |
+- Un ordenador (Mac, Windows o Linux). Desde el móvil no funciona.
+- [Claude Code](https://claude.com/claude-code), y haberlo usado algún día.
+- [Node](https://nodejs.org) 18 o superior.
 
-## Install
+## Instalarlo
 
-You need [Claude Code](https://claude.com/claude-code) and Node 18 or newer (`node --version`; get it at [nodejs.org](https://nodejs.org)).
-
-**Easiest:** open Claude Code and paste this:
+Abre Claude Code y pega esto:
 
 ```
-Install the skill from https://github.com/nateherkai/claude-wrapped into my ~/.claude/skills/claude-wrapped folder
+Instala la skill de https://github.com/BertoProjectt/claude-wrapped en mi carpeta ~/.claude/skills/claude-wrapped
 ```
 
-**Or do it yourself:**
+<details>
+<summary>Prefiero hacerlo a mano</summary>
 
-Mac or Linux:
+Mac o Linux:
 
 ```bash
-git clone https://github.com/nateherkai/claude-wrapped ~/.claude/skills/claude-wrapped
+git clone https://github.com/BertoProjectt/claude-wrapped ~/.claude/skills/claude-wrapped
 ```
 
 Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/nateherkai/claude-wrapped "$env:USERPROFILE\.claude\skills\claude-wrapped"
+git clone https://github.com/BertoProjectt/claude-wrapped "$env:USERPROFILE\.claude\skills\claude-wrapped"
 ```
 
-## Run
+</details>
 
-Start a new Claude Code chat and type:
+## Usarlo
+
+Abre un chat nuevo en Claude Code y escribe:
 
 ```
 /claude-wrapped
 ```
 
-Claude scans your history, builds the page, and opens it in your browser. Turn the sound on and tap through. At the end, pick a color and save your card.
+Se abre solo en el navegador. Activa el sonido y ve tocando para avanzar. Al final eliges un color y guardas tu tarjeta.
 
-You can also run it without Claude:
+También funciona sin pasar por Claude:
 
 ```bash
 node ~/.claude/skills/claude-wrapped/scripts/wrapped.mjs
 ```
 
-Options: `--year 2025`, `--name Alex`, `--chat <export zip>`, `--out <folder>`, `--no-open`.
+| Opción | Para qué sirve |
+|---|---|
+| `--name Alex` | Cambiar el nombre que aparece |
+| `--gender f` | Textos en femenino («La Forjadora» en vez de «El Forjador») |
+| `--chat <archivo>` | Añadir tus chats de la app de Claude |
+| `--year 2025` | Hacer el de otro año |
+| `--lang en` | Ponerlo en inglés |
+| `--out <carpeta>` | Guardarlo en otro sitio |
+| `--no-open` | No abrir el navegador al terminar |
 
-The page is saved to `~/claude-wrapped/claude-wrapped-<year>.html`. It's one file, so you can open it again any time.
+El resultado se guarda en `~/claude-wrapped/`, en un único archivo HTML que puedes volver a abrir cuando quieras.
 
-## Use the Claude app too?
+## Añadir los chats de la app de Claude
 
-Your Claude Code history is on your computer, but your Claude app chats live on claude.ai. To add them:
+Tu historial de Claude Code está en tu ordenador, pero los chats de la app están en claude.ai. Para sumarlos:
 
-1. On claude.ai or Claude Desktop, go to Settings > Privacy and click "Export data". It can't be done from the phone apps.
-2. Anthropic emails you a download link. Download the zip right away, because the link expires after 24 hours.
-3. Run `/claude-wrapped` and tell Claude where the zip is, for example "use my export at ~/Downloads/data-2026-12-01.zip".
+1. En claude.ai, desde el ordenador, entra en Ajustes > Privacidad y pulsa «Exportar datos».
+2. Te llegará un correo con el enlace de descarga. Caduca a las 24 horas.
+3. Si hay varios archivos, descarga el de las conversaciones (por ejemplo, `conversations-000.zip`). No hace falta descomprimirlo.
+4. Escribe `/claude-wrapped` y dile a Claude dónde está el archivo.
 
-You don't need to unzip it. On Team and Enterprise plans an owner may need to allow exports first. If you only use the Claude app, you still run this from Claude Code.
+## Privacidad
 
-The export format isn't published, so if your export reads as zero chats, the script prints what it found. Please open an issue with that output (not your chats).
+Todo se hace en tu ordenador y no se sube nada. La historia enseña tu primer prompt del año, los nombres de tus carpetas y el título de tu chat más largo, así que revísala antes de grabarla. La tarjeta final no incluye nada de eso y puedes publicarla tranquilamente.
 
-## Privacy
+## Si sale con pocos días
 
-Everything runs on your computer and nothing is uploaded. The page shows your first prompt of the year, your project folder names, and your longest chat's title. The share card leaves all of those out, so it's safe to post.
-
-## Want a full year next time?
-
-Claude Code deletes sessions older than 30 days by default. To keep a whole year, add this to `~/.claude/settings.json`:
+Claude Code borra por defecto las sesiones de más de 30 días. Para tener el año entero la próxima vez, añade esto a `~/.claude/settings.json`:
 
 ```json
 { "cleanupPeriodDays": 400 }
 ```
 
-## License
+## Créditos y licencia
 
-MIT. The AIS logo in `assets/` is a trademark of AI Automation Society and isn't covered by the license.
+Basado en [claude-wrapped](https://github.com/nateherkai/claude-wrapped), de Nate Herk, con licencia MIT. Traducción y diseño navideño de Berto Project.
+
+Los logos de AIS (AI Automation Society) y del December Grind no están cubiertos por la licencia. Las fuentes Anton y Montserrat usan la SIL Open Font License. Es un proyecto de fans, sin relación con Anthropic ni con Spotify.

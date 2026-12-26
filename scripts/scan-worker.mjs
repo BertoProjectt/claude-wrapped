@@ -2,6 +2,7 @@
 // and returns mergeable aggregates. Runs in a worker thread. Read-only.
 import { parentPort, workerData } from 'node:worker_threads';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { GAP_CAP_MS, categorize, dayKey, inc, wordCount, newAgg, scorePrompt, scoreReply } from './common.mjs';
 
@@ -42,6 +43,7 @@ function projectName(cwd) {
   if (!cwd) return null;
   // Worktrees live under <repo>/.claude/worktrees/<name>; credit the repo.
   const root = cwd.split(/[\\/]\.claude[\\/]worktrees[\\/]/)[0];
+  if (path.resolve(root) === os.homedir()) return 'Home folder'; // its real name is usually the person's name
   return path.basename(root).replace(/[-_][0-9a-f]{6,}$/i, '') || null;
 }
 

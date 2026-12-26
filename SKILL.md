@@ -1,10 +1,12 @@
 ---
 name: claude-wrapped
-description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, and a shareable 1080x1920 summary card, presented by AIS. Nothing is uploaded.
-argument-hint: [path to claude.ai export zip] [--year 2026] [--name Alex]
+description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", "mi wrapped de Claude", "mi año con Claude", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, and a shareable 1080x1920 summary card, presented by AIS. Nothing is uploaded.
+argument-hint: [path to claude.ai export zip] [--year 2026] [--name Alex] [--gender m|f] [--lang es|en]
 ---
 
 # Claude Wrapped
+
+This is the Spanish edition by Berto Project. The page comes out in Spanish unless `--lang en` is passed. Talk to the person in their own language.
 
 One command turns a person's Claude history into a Spotify Wrapped style story: up to 23 full-screen slides with a soundtrack, then a share card they can save and post. Everything runs on their computer. No API key, no install, no upload.
 
@@ -25,10 +27,12 @@ It reads two sources:
 
 2. Work out whether there's a chat export to include:
    - If they gave a path to a claude.ai export (a `.zip`, the unzipped folder, or `conversations.json`), pass it with `--chat`.
-   - If they say they downloaded their export but didn't give a path, look for the newest `data-*.zip` in their Downloads folder, tell them which file you found, and confirm before using it. It holds their private chats.
+   - If they say they downloaded their export but didn't give a path, look for the newest `conversations-*.zip` or `data-*.zip` in their Downloads folder, tell them which file you found, and confirm before using it. It holds their private chats.
    - Otherwise run without `--chat`. Don't ask about an export unless step 3 finds no Claude Code history.
 
-3. Build the Wrapped. Pass any other arguments they gave (`--year`, `--name`). The script prints progress to stderr and the finished page path to stdout, then opens the page in their browser.
+3. Spanish titles are gendered ("El Forjador" or "La Forjadora"). If they haven't said which they want, ask once, in one line. Pass `--gender f` for the feminine; masculine is the default.
+
+   Then build the Wrapped. Pass any other arguments they gave (`--year`, `--name`, `--lang`). The script prints progress to stderr and the finished page path to stdout, then opens the page in their browser.
 
    ```bash
    node "<this skill folder>/scripts/wrapped.mjs" [--chat "<export path>"]
@@ -64,7 +68,8 @@ Controls: tap the right side to go forward, the left side to go back, press and 
 - `scripts/scan-worker.mjs`: parses Claude Code transcripts (models, tools, skills, slash commands, MCP, languages, use cases, receipts, active time).
 - `scripts/chat-export.mjs`: reads the claude.ai export (zip, folder, or `conversations.json`) into the same shape.
 - `scripts/common.mjs`: the scoring rules both readers share (genres, receipts, word counts).
-- `assets/template.html`: the story player, music engine, and share card. The data and the AIS logos are inlined into it, so the output is one self-contained HTML file.
+- `scripts/es.mjs`: the Spanish names for genres, personalities, and clock labels.
+- `assets/template.html`: the story player, music engine, and share card, with each string as `L({ en, es })`. The data, fonts, and logos are inlined into it, so the output is one self-contained HTML file.
 - `assets/ais-logo-on-*.png`: the AIS horizontal lockup for the "Presented by" footer. Never recolor it or add effects.
 
 ## Estimates
