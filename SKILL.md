@@ -1,6 +1,6 @@
 ---
 name: claude-wrapped
-description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", "mi wrapped de Claude", "mi año con Claude", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, and a shareable 1080x1920 summary card, presented by AIS. Nothing is uploaded.
+description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", "mi wrapped de Claude", "mi año con Claude", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, and a shareable 1080x1920 summary card, presented by Berto Project. Nothing is uploaded.
 argument-hint: [path to claude.ai export zip] [--year 2026] [--name Alex] [--gender m|f] [--lang es|en]
 ---
 
@@ -70,7 +70,6 @@ Controls: tap the right side to go forward, the left side to go back, press and 
 - `scripts/common.mjs`: the scoring rules both readers share (genres, receipts, word counts).
 - `scripts/es.mjs`: the Spanish names for genres, personalities, and clock labels.
 - `assets/template.html`: the story player, music engine, and share card, with each string as `L({ en, es })`. The data, fonts, and logos are inlined into it, so the output is one self-contained HTML file.
-- `assets/ais-logo-on-*.png`: the AIS horizontal lockup for the "Presented by" footer. Never recolor it or add effects.
 
 ## Estimates
 

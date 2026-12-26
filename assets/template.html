@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Claude Wrapped</title>
-<link rel="icon" href="__AIS_LOGO_DARK__">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' rx='2.4' fill='%23B01B2E'/%3E%3Ccircle cx='5' cy='5' r='2.4' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root{
   --cream:#FFFFFF; --ink:#161412; --orange:#B01B2E; --lime:#CDE9D7; --violet:#24864D; --pink:#F6CDD2;
@@ -115,7 +115,7 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .actions button{all:unset;cursor:pointer;flex:1;text-align:center;padding:3.2cqw 2cqw;border-radius:99cqw;font-weight:800;font-size:3.7cqw;white-space:nowrap;background:#fff;color:var(--ink)}
 .actions button.ghost{background:transparent;color:#fff;border:.5cqw solid rgba(255,255,255,.6)}
 .presented{display:flex;align-items:center;justify-content:center;gap:2.4cqw;margin-top:3.6cqw;font:700 2.6cqw/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.9}
-.presented img{height:6.2cqw;width:auto}
+.presented b{font:400 5.2cqw/1 Anton,Impact,sans-serif;letter-spacing:.01em}
 .unofficial{text-align:center;margin-top:1.6cqw;font:500 2.1cqw/1.3 var(--mono);opacity:.45}
 .start{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3cqw;padding:4.4cqw 8cqw;border-radius:99cqw;background:var(--ink);color:var(--cream);font-weight:800;font-size:5.4cqw;position:relative;z-index:35}
 .start svg{width:5cqw;height:5cqw;fill:currentColor}
@@ -181,7 +181,6 @@ let D; try { D = JSON.parse(raw); } catch { D = null; }
 const params = new URLSearchParams(location.search);
 if (!D || params.has('demo')) D = DEMO;
 const MUTED_START = params.has('mute');
-const LOGO_DARK = "__AIS_LOGO_DARK__", LOGO_LIGHT = "__AIS_LOGO_LIGHT__";
 // Language: the script writes D.lang (--lang). Strings sit next to their English original as L({ en, es }).
 const LANG = D.lang === 'es' ? 'es' : 'en';
 const L = o => o[LANG] ?? o.en;
@@ -692,7 +691,7 @@ add({ id: 'summary', theme: 'ink', dur: 0, energy: 1, html: () => `
     <div class="actions"><button id="saveBtn">${L({ en: 'Save image', es: 'Guardar imagen' })}</button><button class="ghost" id="shareBtn">${L({ en: 'Share', es: 'Compartir' })}</button><button class="ghost" id="replayBtn">${L({ en: 'Replay', es: 'Repetir' })}</button></div>
     ${D.coverage?.partial ? `<div class="foot" style="text-align:center;margin-top:2.4cqw">${L({ en: `Your ${CH ? 'Claude Code ' : ''}history starts ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Claude Code clears old sessions after 30 days by default. Set "cleanupPeriodDays": 400 in ~/.claude/settings.json for a full Wrapped next year.`,
       es: `Claude Code cuenta desde el ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}.` })}</div>` : ''}
-    <div class="presented">${L({ en: 'Presented by', es: 'Presentado por' })} <img src="${LOGO_DARK}" alt="AIS"></div>
+    <div class="presented">${L({ en: 'Presented by', es: 'Presentado por' })} <b>Berto Project</b></div>
     <div class="unofficial">${L({ en: 'An unofficial fan project. Not affiliated with Anthropic or Spotify.', es: 'Un proyecto no oficial hecho por fans. Sin relación con Anthropic ni con Spotify.' })}</div>
   </div>`,
   enter(el) { Card.mount(el); } });
@@ -700,17 +699,15 @@ add({ id: 'summary', theme: 'ink', dur: 0, energy: 1, html: () => `
 /* ============================== share card (canvas, 1080x1920) ============================== */
 const Card = (() => {
   const THEMES = [
-    { name: 'rojo', bg: '#B01B2E', fg: '#FFFFFF', panel: '#FFFFFF', pfg: '#B01B2E', ac: '#24864D', logo: 'dark' },
-    { name: 'verde', bg: '#24864D', fg: '#FFFFFF', panel: '#FFFFFF', pfg: '#1D6B3E', ac: '#B01B2E', logo: 'dark' },
-    { name: 'noche', bg: '#161412', fg: '#FFFFFF', panel: '#B01B2E', pfg: '#FFFFFF', ac: '#FFFFFF', logo: 'dark' },
-    { name: 'nieve', bg: '#FFFFFF', fg: '#1D1D1F', panel: '#24864D', pfg: '#FFFFFF', ac: '#B01B2E', logo: 'light' },
+    { name: 'rojo', bg: '#B01B2E', fg: '#FFFFFF', panel: '#FFFFFF', pfg: '#B01B2E', ac: '#24864D' },
+    { name: 'verde', bg: '#24864D', fg: '#FFFFFF', panel: '#FFFFFF', pfg: '#1D6B3E', ac: '#B01B2E' },
+    { name: 'noche', bg: '#161412', fg: '#FFFFFF', panel: '#B01B2E', pfg: '#FFFFFF', ac: '#FFFFFF' },
+    { name: 'nieve', bg: '#FFFFFF', fg: '#1D1D1F', panel: '#24864D', pfg: '#FFFFFF', ac: '#B01B2E' },
   ];
   let theme = 0, blob = null;
-  const imgs = {}; const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   async function draw() {
     const th = THEMES[theme]; const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
     try { await document.fonts.load('800 100px Anton'); await document.fonts.load('700 30px Mont'); } catch {}
-    imgs.dark ||= await load(LOGO_DARK); imgs.light ||= await load(LOGO_LIGHT);
     const F = (w, s, fam) => `${w} ${s}px "${fam || (w >= 800 ? 'Anton' : 'Mont')}", Arial, sans-serif`;
     const M = (w, s) => F(w, s, 'Mont');
     const fit = (txt, w, max, min, weight = 800) => { let s = max; x.font = F(weight, s); while (s > min && x.measureText(txt).width > w) { s -= 2; x.font = F(weight, s); } return s; };
@@ -747,11 +744,9 @@ const Card = (() => {
     // top genre line
     const g = (D.useCases || []).find(u => (u.key || u.name) !== 'Everything else');
     x.fillStyle = th.fg; x.font = M(700, 26); x.fillText(L({ en: 'TOP GENRE', es: 'GÉNERO TOP' }), 80, 1655); x.font = F(800, 52); x.fillText(ell(g ? g.name : L({ en: 'Building', es: 'Construir' }), 920), 80, 1718);
-    // footer: presented by AIS
+    // footer: presented by Berto Project
     x.globalAlpha = .25; x.fillRect(80, 1770, 920, 3); x.globalAlpha = 1;
-    x.font = M(700, 24); x.fillText(L({ en: 'PRESENTED BY', es: 'PRESENTADO POR' }), 80, 1846);
-    const logo = th.logo === 'dark' ? imgs.dark : imgs.light; if (logo) { const h = 62, w = logo.width * h / logo.height; x.drawImage(logo, 335, 1802, w, h); }
-    x.textAlign = 'right'; x.font = M(700, 24); x.fillText('BERTO PROJECT', 1000, 1846); x.textAlign = 'left';
+    x.font = M(700, 24); { const by = L({ en: 'PRESENTED BY', es: 'PRESENTADO POR' }); x.fillText(by, 80, 1846); const bw = x.measureText(by).width; x.font = F(800, 50); x.fillText('BERTO PROJECT', 80 + bw + 22, 1855); }
     return c;
   }
   function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
