@@ -115,7 +115,7 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .actions button{all:unset;cursor:pointer;flex:1;text-align:center;padding:3.2cqw 2cqw;border-radius:99cqw;font-weight:800;font-size:3.7cqw;white-space:nowrap;background:#fff;color:var(--ink)}
 .actions button.ghost{background:transparent;color:#fff;border:.5cqw solid rgba(255,255,255,.6)}
 .presented{display:flex;align-items:center;justify-content:center;gap:2.4cqw;margin-top:3.6cqw;font:700 2.6cqw/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.9}
-.presented b{font:400 5.2cqw/1 Anton,Impact,sans-serif;letter-spacing:.01em}
+.presented img{height:6.4cqw;width:auto;filter:brightness(0) invert(1);margin-right:-.6cqw}.presented b{font:400 5.2cqw/1 Anton,Impact,sans-serif;letter-spacing:.01em}
 .unofficial{text-align:center;margin-top:1.6cqw;font:500 2.1cqw/1.3 var(--mono);opacity:.45}
 .start{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3cqw;padding:4.4cqw 8cqw;border-radius:99cqw;background:var(--ink);color:var(--cream);font-weight:800;font-size:5.4cqw;position:relative;z-index:35}
 .start svg{width:5cqw;height:5cqw;fill:currentColor}
@@ -180,6 +180,7 @@ const raw = document.getElementById('wrapped-data').textContent.trim();
 let D; try { D = JSON.parse(raw); } catch { D = null; }
 const params = new URLSearchParams(location.search);
 if (!D || params.has('demo')) D = DEMO;
+const LOGO_BP = "__BP_LOGO__";
 const MUTED_START = params.has('mute');
 // Language: the script writes D.lang (--lang). Strings sit next to their English original as L({ en, es }).
 const LANG = D.lang === 'es' ? 'es' : 'en';
@@ -691,7 +692,7 @@ add({ id: 'summary', theme: 'ink', dur: 0, energy: 1, html: () => `
     <div class="actions"><button id="saveBtn">${L({ en: 'Save image', es: 'Guardar imagen' })}</button><button class="ghost" id="shareBtn">${L({ en: 'Share', es: 'Compartir' })}</button><button class="ghost" id="replayBtn">${L({ en: 'Replay', es: 'Repetir' })}</button></div>
     ${D.coverage?.partial ? `<div class="foot" style="text-align:center;margin-top:2.4cqw">${L({ en: `Your ${CH ? 'Claude Code ' : ''}history starts ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Claude Code clears old sessions after 30 days by default. Set "cleanupPeriodDays": 400 in ~/.claude/settings.json for a full Wrapped next year.`,
       es: `Claude Code cuenta desde el ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}.` })}</div>` : ''}
-    <div class="presented">${L({ en: 'Presented by', es: 'Presentado por' })} <b>Berto Project</b></div>
+    <div class="presented">${L({ en: 'Presented by', es: 'Presentado por' })} <img src="${LOGO_BP}" alt=""><b>Berto Project</b></div>
     <div class="unofficial">${L({ en: 'An unofficial fan project. Not affiliated with Anthropic or Spotify.', es: 'Un proyecto no oficial hecho por fans. Sin relación con Anthropic ni con Spotify.' })}</div>
   </div>`,
   enter(el) { Card.mount(el); } });
@@ -705,9 +706,11 @@ const Card = (() => {
     { name: 'nieve', bg: '#FFFFFF', fg: '#1D1D1F', panel: '#24864D', pfg: '#FFFFFF', ac: '#B01B2E' },
   ];
   let theme = 0, blob = null;
+  let logoBP = null; const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   async function draw() {
     const th = THEMES[theme]; const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
     try { await document.fonts.load('800 100px Anton'); await document.fonts.load('700 30px Mont'); } catch {}
+    logoBP ||= await load(LOGO_BP);
     const F = (w, s, fam) => `${w} ${s}px "${fam || (w >= 800 ? 'Anton' : 'Mont')}", Arial, sans-serif`;
     const M = (w, s) => F(w, s, 'Mont');
     const fit = (txt, w, max, min, weight = 800) => { let s = max; x.font = F(weight, s); while (s > min && x.measureText(txt).width > w) { s -= 2; x.font = F(weight, s); } return s; };
@@ -746,7 +749,10 @@ const Card = (() => {
     x.fillStyle = th.fg; x.font = M(700, 26); x.fillText(L({ en: 'TOP GENRE', es: 'GÉNERO TOP' }), 80, 1655); x.font = F(800, 52); x.fillText(ell(g ? g.name : L({ en: 'Building', es: 'Construir' }), 920), 80, 1718);
     // footer: presented by Berto Project
     x.globalAlpha = .25; x.fillRect(80, 1770, 920, 3); x.globalAlpha = 1;
-    x.font = M(700, 24); { const by = L({ en: 'PRESENTED BY', es: 'PRESENTADO POR' }); x.fillText(by, 80, 1846); const bw = x.measureText(by).width; x.font = F(800, 50); x.fillText('BERTO PROJECT', 80 + bw + 22, 1855); }
+    x.font = M(700, 24); { const by = L({ en: 'PRESENTED BY', es: 'PRESENTADO POR' }); x.fillText(by, 80, 1846); let bx = 80 + x.measureText(by).width + 22;
+      if (logoBP) { const h = 64, w = Math.round(logoBP.width * h / logoBP.height), k = document.createElement('canvas'); k.width = w; k.height = h; const kx = k.getContext('2d'); // tinted to the card's text colour
+        kx.drawImage(logoBP, 0, 0, w, h); kx.globalCompositeOperation = 'source-in'; kx.fillStyle = th.fg; kx.fillRect(0, 0, w, h); x.drawImage(k, bx, 1805); bx += w + 16; }
+      x.font = F(800, 50); x.fillText('BERTO PROJECT', bx, 1855); }
     return c;
   }
   function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }

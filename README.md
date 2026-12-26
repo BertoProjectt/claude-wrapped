@@ -95,4 +95,4 @@ Claude Code borra por defecto las sesiones de más de 30 días. Para tener el a�
 
 Basado en [claude-wrapped](https://github.com/nateherkai/claude-wrapped), de Nate Herk, con licencia MIT. Traducción y diseño navideño de Berto Project.
 
-El logo del December Grind no está cubierto por la licencia. Las fuentes Anton y Montserrat usan la SIL Open Font License. Es un proyecto de fans, sin relación con Anthropic ni con Spotify.
+Los logos de Berto Project y del December Grind no están cubiertos por la licencia. Las fuentes Anton y Montserrat usan la SIL Open Font License. Es un proyecto de fans, sin relación con Anthropic ni con Spotify.
